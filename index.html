@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Cálculo BGU | Basado en Dennis G. Zill</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              600: '#243b53',
+              700: '#102a43',
+              800: '#0b1f3a',
+              900: '#071529',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0b1f3a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #f97316;
+    }
+    input[type="range"].accent-emerald::-webkit-slider-thumb {
+      background: #059669;
+    }
+    input[type="range"].accent-orange::-webkit-slider-thumb {
+      background: #ea580c;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+    .tab-panel {
+      animation: fadeSlide 0.22s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Encabezado Institucional y Navegación Principal -->
+  <header class="bg-navy-800 text-white shadow-lg sticky top-0 z-30 border-b border-navy-600/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-md shrink-0">
+            <span class="text-white font-serif font-bold text-xl tracking-tight">∫dx</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                3.º BGU • Ecuador
+              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/30">
+                Ref. Dennis G. Zill
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white mt-0.5">
+              Plataforma Interactiva de Cálculo Básico
+            </h1>
+          </div>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-wrap sm:flex-nowrap gap-1.5 bg-navy-900/70 p-1.5 rounded-xl border border-white/10">
+          <button type="button" data-tab="derivadas"
+            class="nav-tab flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-navy-800 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>1. Laboratorio de Derivadas</span>
+          </button>
+          <button type="button" data-tab="integrales"
+            class="nav-tab flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-200 hover:text-white hover:bg-white/10">
+            <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+            <span>2. Laboratorio de Integrales y Teoremas</span>
+          </button>
+          <button type="button" data-tab="quiz"
+            class="nav-tab flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-200 hover:text-white hover:bg-white/10">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span>3. Evaluación Cronometrada</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 1: LABORATORIO DE DERIVADAS (4 PESTAÑAS + CANVAS) -->
+    <!-- ========================================================= -->
+    <section id="panel-derivadas" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-xl font-bold text-navy-800 flex items-center gap-2">
+              <span class="w-1.5 h-6 bg-emerald-500 rounded-full"></span>
+              Reglas Algebraicas Básicas de Derivación (Dennis G. Zill)
+            </h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Selecciona una regla para explorar su teoría básica, ejemplos sencillos y su plano cartesiano interactivo comparando \(f(x)\) y \(f'(x)\).
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start">
+            Cálculo Diferencial • Nivel Básico
+          </span>
+        </div>
+
+        <!-- Sub-pestañas para cada regla de derivación -->
+        <div role="tablist" aria-label="Reglas de derivación" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-100 p-1.5 rounded-xl">
+          <button type="button" data-deriv-tab="deriv-sub-1"
+            class="deriv-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-800 text-white shadow-sm text-center">
+            1. Función Constante
+          </button>
+          <button type="button" data-deriv-tab="deriv-sub-2"
+            class="deriv-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-800 hover:bg-white/70 text-center">
+            2. Regla de la Potencia
+          </button>
+          <button type="button" data-deriv-tab="deriv-sub-3"
+            class="deriv-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-800 hover:bg-white/70 text-center">
+            3. Múltiplo Constante
+          </button>
+          <button type="button" data-deriv-tab="deriv-sub-4"
+            class="deriv-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-800 hover:bg-white/70 text-center">
+            4. Suma y Diferencia
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 1: REGLA DE LA FUNCIÓN CONSTANTE -->
+      <div id="deriv-sub-1" class="deriv-subpanel grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">1. Regla de la Función Constante</div>
+            <div class="text-navy-900">\[\frac{d}{dx}[c] = 0\]</div>
+            <p class="text-xs text-slate-700">
+              La derivada de cualquier número constante \(c\) siempre es cero, porque una constante no varía cuando cambia \(x\).
+            </p>
+            <div class="text-xs text-emerald-800 font-semibold">Ejemplo básico: \(\frac{d}{dx}[5] = 0\)</div>
+          </div>
+
+          <div class="bg-navy-800 text-white rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">Función Activa</div>
+            <div id="d1-fn-display" class="text-lg font-medium"></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-semibold mb-1">
+              <label for="d1-slider-c" class="text-navy-800">Constante \(c\):</label>
+              <span id="d1-val-c" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">3</span>
+            </div>
+            <input id="d1-slider-c" type="range" min="-5" max="5" step="1" value="3" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>-5</span><span>0</span><span>5</span></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+              <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Función constante \(f(x) = c\)</span>
+              <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Derivada \(f'(x) = 0\)</span>
+            </div>
+            <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <canvas id="canvas-deriv-1" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h4 class="text-base font-bold text-navy-800 mb-3">Cálculo Paso a Paso</h4>
+            <div id="d1-steps" class="text-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 2: REGLA DE LA POTENCIA -->
+      <div id="deriv-sub-2" class="deriv-subpanel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">2. Regla de la Potencia Básica</div>
+            <div class="text-navy-900">\[\frac{d}{dx}[x^n] = n x^{n-1}\]</div>
+            <p class="text-xs text-slate-700">
+              Para derivar una potencia \(x^n\) con exponente entero positivo, el exponente \(n\) pasa a multiplicar adelante y se resta \(1\) al exponente.
+            </p>
+            <div class="text-xs text-emerald-800 font-semibold">Ejemplo básico: \(\frac{d}{dx}[x^3] = 3x^2\)</div>
+          </div>
+
+          <div class="bg-navy-800 text-white rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">Función Activa</div>
+            <div id="d2-fn-display" class="text-lg font-medium"></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-semibold mb-1">
+              <label for="d2-slider-n" class="text-navy-800">Exponente \(n\):</label>
+              <span id="d2-val-n" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-xs">2</span>
+            </div>
+            <input id="d2-slider-n" type="range" min="1" max="4" step="1" value="2" class="w-full accent-emerald" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+              <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Función potencia \(f(x) = x^n\)</span>
+              <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Derivada \(f'(x) = nx^{n-1}\)</span>
+            </div>
+            <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <canvas id="canvas-deriv-2" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h4 class="text-base font-bold text-navy-800 mb-3">Cálculo Paso a Paso</h4>
+            <div id="d2-steps" class="text-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 3: REGLA DEL MÚLTIPLO CONSTANTE -->
+      <div id="deriv-sub-3" class="deriv-subpanel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-800">3. Regla del Múltiplo Constante</div>
+            <div class="text-navy-900">\[\frac{d}{dx}[c\,f(x)] = c\,f'(x)\]</div>
+            <p class="text-xs text-slate-700">
+              Si una función está multiplicada por una constante \(c\), la constante sale del operador derivada y multiplica al resultado.
+            </p>
+            <div class="text-xs text-orange-800 font-semibold">Ejemplo básico: \(\frac{d}{dx}[4x^2] = 4(2x) = 8x\)</div>
+          </div>
+
+          <div class="bg-navy-800 text-white rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">Función Activa</div>
+            <div id="d3-fn-display" class="text-lg font-medium"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="d3-slider-c" class="text-navy-800">Constante multiplicadora \(c\):</label>
+                <span id="d3-val-c" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">2</span>
+              </div>
+              <input id="d3-slider-c" type="range" min="-3" max="3" step="1" value="2" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>-3</span><span>0</span><span>3</span></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="d3-slider-n" class="text-navy-800">Exponente \(n\):</label>
+                <span id="d3-val-n" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-xs">2</span>
+              </div>
+              <input id="d3-slider-n" type="range" min="1" max="3" step="1" value="2" class="w-full accent-emerald" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>1</span><span>2</span><span>3</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+              <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Función \(f(x) = cx^n\)</span>
+              <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Derivada \(f'(x) = cnx^{n-1}\)</span>
+            </div>
+            <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <canvas id="canvas-deriv-3" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h4 class="text-base font-bold text-navy-800 mb-3">Cálculo Paso a Paso</h4>
+            <div id="d3-steps" class="text-sm"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 4: REGLA DE SUMA Y DIFERENCIA -->
+      <div id="deriv-sub-4" class="deriv-subpanel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-orange-800">4. Regla de Suma y Diferencia</div>
+            <div class="text-navy-900">\[\frac{d}{dx}[f(x) \pm g(x)] = f'(x) \pm g'(x)\]</div>
+            <p class="text-xs text-slate-700">
+              La derivada de una suma o resta de términos equivale a derivar cada término por separado conservando sus signos.
+            </p>
+            <div class="text-xs text-orange-800 font-semibold">Ejemplo básico: \(\frac{d}{dx}[x^2 + 3x] = 2x + 3\)</div>
+          </div>
+
+          <div class="bg-navy-800 text-white rounded-xl p-3.5 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">Polinomio Activo</div>
+            <div id="d4-fn-display" class="text-lg font-medium overflow-x-auto"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="d4-slider-a" class="text-navy-800">Coeficiente \(a\):</label>
+                <span id="d4-val-a" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">1</span>
+              </div>
+              <input id="d4-slider-a" type="range" min="-3" max="3" step="1" value="1" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="d4-slider-n" class="text-navy-800">Exponente \(n\):</label>
+                <span id="d4-val-n" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-xs">2</span>
+              </div>
+              <input id="d4-slider-n" type="range" min="1" max="4" step="1" value="2" class="w-full accent-emerald" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="d4-slider-b" class="text-navy-800">Coeficiente \(b\):</label>
+                <span id="d4-val-b" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">2</span>
+              </div>
+              <input id="d4-slider-b" type="range" min="-4" max="4" step="1" value="2" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="d4-slider-c" class="text-navy-800">Constante \(c\):</label>
+                <span id="d4-val-c" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">1</span>
+              </div>
+              <input id="d4-slider-c" type="range" min="-4" max="4" step="1" value="1" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+              <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Polinomio \(f(x)\)</span>
+              <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Derivada \(f'(x)\)</span>
+            </div>
+            <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+              <canvas id="canvas-deriv-4" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h4 class="text-base font-bold text-navy-800 mb-3">Cálculo Paso a Paso de \(f'(x)\)</h4>
+            <div id="d4-steps" class="text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 2: LABORATORIO DE INTEGRALES (4 PESTAÑAS + CANVAS)-->
+    <!-- ========================================================= -->
+    <section id="panel-integrales" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-xl font-bold text-navy-800 flex items-center gap-2">
+              <span class="w-1.5 h-6 bg-orange-500 rounded-full"></span>
+              Laboratorio de Cálculo Integral y Teoremas (Dennis G. Zill)
+            </h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Cada pestaña contiene la teoría básica del subtema, ejemplos sencillos y su propio plano cartesiano interactivo.
+            </p>
+          </div>
+          <span class="text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full self-start">
+            Cálculo Integral • Nivel Básico
+          </span>
+        </div>
+
+        <!-- Barra de Sub-Pestañas de Cálculo Integral -->
+        <div role="tablist" aria-label="Subtemas de cálculo integral" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-100 p-1.5 rounded-xl">
+          <button type="button" data-int-tab="int-sub-1"
+            class="int-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-navy-800 text-white shadow-sm text-center">
+            1. Antiderivada y Familia (+C)
+          </button>
+          <button type="button" data-int-tab="int-sub-2"
+            class="int-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-800 hover:bg-white/70 text-center">
+            2. Integral Indefinida
+          </button>
+          <button type="button" data-int-tab="int-sub-3"
+            class="int-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-800 hover:bg-white/70 text-center">
+            3. Primer Teorema Fundamental
+          </button>
+          <button type="button" data-int-tab="int-sub-4"
+            class="int-subtab px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-800 hover:bg-white/70 text-center">
+            4. Segundo TFC (Regla de Barrow)
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 1: ANTIDERIVADA Y FAMILIA (+C) + PLANO PROPIO -->
+      <div id="int-sub-1" class="int-subpanel space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+          <h3 class="text-base font-bold text-navy-800">Antiderivada (Primitiva) y Familia de Curvas \(F(x) + C\)</h3>
+          <p>
+            Según <strong>Dennis G. Zill</strong>, \(F\) es una <strong>antiderivada</strong> de \(f\) si \(F'(x) = f(x)\). Si sumamos una constante arbitraria \(C\), obtenemos toda la familia \(G(x) = F(x) + C\): al cambiar \(C\), la gráfica sube o baja verticalmente, pero su derivada sigue siendo \(G'(x) = f(x)\).
+          </p>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm">
+            <strong>Ejemplo básico:</strong> Para \(f(x) = 2x\), una primitiva es \(F(x) = x^2\) y la familia completa es \(G(x) = x^2 + C\). Si pasa por \((0, 3)\), entonces \(C = 3\) y \(G(x) = x^2 + 3\).
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+            <div>
+              <h4 class="text-base font-bold text-navy-800">Simulador: Familia de Antiderivadas</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Elige una función \(f(x)\) y mueve \(C\) para ver cómo \(F(x)+C\) se desplaza verticalmente.</p>
+            </div>
+            <div class="space-y-2">
+              <button type="button" data-i1-fn="0" class="i1-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-navy-800 bg-navy-800 text-white text-sm font-semibold">1. \(f(x) = 2x \;\to\; F(x) = x^2\)</button>
+              <button type="button" data-i1-fn="1" class="i1-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-navy-800 text-sm font-semibold">2. \(f(x) = 3x^2 \;\to\; F(x) = x^3\)</button>
+              <button type="button" data-i1-fn="2" class="i1-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-navy-800 text-sm font-semibold">3. \(f(x) = 2 \;\to\; F(x) = 2x\)</button>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-1">
+                <label for="i1-slider-c" class="text-orange-600">Constante arbitraria \(C\):</label>
+                <span id="i1-val-c" class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-mono text-xs">0</span>
+              </div>
+              <input id="i1-slider-c" type="range" min="-4" max="4" step="0.5" value="0" class="w-full accent-orange" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5"><span>-4</span><span>0</span><span>4</span></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+                <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Función \(f(x)\)</span>
+                <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Antiderivada activa \(F(x)+C\)</span>
+                <span class="flex items-center gap-1.5 text-slate-500"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-400 inline-block"></span> Otras curvas de la familia</span>
+              </div>
+              <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <canvas id="canvas-int-1" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+              <div id="i1-steps" class="text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 2: INTEGRAL INDEFINIDA Y PROPIEDADES + PLANO PROPIO -->
+      <div id="int-sub-2" class="int-subpanel hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+          <h3 class="text-base font-bold text-navy-800">Integral Indefinida y Propiedades Algebraicas Básicas</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-800 text-xs uppercase mb-1">Constante</div>
+              \[\int k\,dx = kx + C\]
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-emerald-700 text-xs uppercase mb-1">Potencia (\(n \in \mathbb{N}\))</div>
+              \[\int x^n\,dx = \frac{x^{n+1}}{n+1} + C\]
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-800 text-xs uppercase mb-1">Múltiplo Constante</div>
+              \[\int k\,f(x)\,dx = k\int f(x)\,dx\]
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-800 text-xs uppercase mb-1">Suma y Diferencia</div>
+              \[\int [f(x)\pm g(x)]\,dx = \int f(x)\,dx \pm \int g(x)\,dx\]
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm">
+            <strong>Ejemplo básico:</strong> \(\displaystyle\int (3x^2 + 2x + 1)\,dx = 3\left(\frac{x^3}{3}\right) + 2\left(\frac{x^2}{2}\right) + x + C = x^3 + x^2 + x + C\).
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div>
+              <h4 class="text-base font-bold text-navy-800">Simulador: Integral Indefinida</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Modifica \(f(x) = ax^2 + bx + c\) y observa la integral \(\int f(x)\,dx = F(x) + C\).</p>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="i2-slider-a" class="text-navy-800">Coeficiente \(a\):</label>
+                  <span id="i2-val-a" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">3</span>
+                </div>
+                <input id="i2-slider-a" type="range" min="-3" max="3" step="1" value="3" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="i2-slider-b" class="text-navy-800">Coeficiente \(b\):</label>
+                  <span id="i2-val-b" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">2</span>
+                </div>
+                <input id="i2-slider-b" type="range" min="-4" max="4" step="1" value="2" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="i2-slider-c" class="text-navy-800">Constante \(c\):</label>
+                  <span id="i2-val-c" class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 font-mono text-xs">1</span>
+                </div>
+                <input id="i2-slider-c" type="range" min="-3" max="3" step="1" value="1" class="w-full" />
+              </div>
+              <div class="pt-2 border-t border-slate-100">
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="i2-slider-C" class="text-orange-600">Constante \(C\):</label>
+                  <span id="i2-val-C" class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-mono text-xs">0</span>
+                </div>
+                <input id="i2-slider-C" type="range" min="-4" max="4" step="0.5" value="0" class="w-full accent-orange" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+                <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Integrando \(f(x)\)</span>
+                <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Integral \(F(x)+C\)</span>
+              </div>
+              <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <canvas id="canvas-int-2" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+              <h4 class="text-base font-bold text-navy-800 mb-3">Desarrollo Paso a Paso</h4>
+              <div id="i2-steps" class="text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 3: PRIMER TEOREMA FUNDAMENTAL + PLANO PROPIO -->
+      <div id="int-sub-3" class="int-subpanel hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+          <h3 class="text-base font-bold text-navy-800">Primer Teorema Fundamental del Cálculo (1.º TFC)</h3>
+          <p>
+            Si \(f\) es continua en un intervalo \([a, b]\), la función acumulación \(G(x) = \displaystyle\int_a^x f(t)\,dt\) tiene como derivada a la propia función \(f(x)\):
+          </p>
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-center text-navy-900">
+            \[\frac{d}{dx}\left[\int_a^x f(t)\,dt\right] = f(x)\]
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm">
+            <strong>Ejemplo básico:</strong> \(\dfrac{d}{dx}\displaystyle\int_{1}^{x} (2t + 5)\,dt = 2x + 5\) (se sustituye directamente \(t\) por \(x\), sin agregar \(+C\)).
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div>
+              <h4 class="text-base font-bold text-navy-800">Simulador: Función Acumulación \(G(x)\)</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Elige \(f(t)\), fija el inicio \(a\) y mueve el límite superior variable \(x\) para observar \(G(x)=\int_a^x f(t)\,dt\) y comprobar que \(G'(x)=f(x)\).</p>
+            </div>
+            <div class="space-y-2">
+              <button type="button" data-i3-fn="0" class="i3-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-navy-800 bg-navy-800 text-white text-sm font-semibold">1. \(f(t) = 2t\)</button>
+              <button type="button" data-i3-fn="1" class="i3-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-navy-800 text-sm font-semibold">2. \(f(t) = 3t^2\)</button>
+              <button type="button" data-i3-fn="2" class="i3-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-navy-800 text-sm font-semibold">3. \(f(t) = 2t + 1\)</button>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="i3-slider-a" class="text-emerald-700">Límite inferior fijo \(a\):</label>
+                  <span id="i3-val-a" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-xs">0</span>
+                </div>
+                <input id="i3-slider-a" type="range" min="-2" max="2" step="0.5" value="0" class="w-full accent-emerald" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="i3-slider-x" class="text-orange-600">Límite superior variable \(x\):</label>
+                  <span id="i3-val-x" class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 font-mono text-xs">2</span>
+                </div>
+                <input id="i3-slider-x" type="range" min="-2.5" max="2.5" step="0.5" value="2" class="w-full accent-orange" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3">
+                <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Integrando \(f(t)\)</span>
+                <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 bg-emerald-400/40 border border-emerald-600 rounded inline-block"></span> Área acumulada \([a, x]\)</span>
+                <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Acumulación \(G(x)=\int_a^x f(t)\,dt\)</span>
+              </div>
+              <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <canvas id="canvas-int-3" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+              <h4 class="text-base font-bold text-navy-800 mb-3">Verificación Paso a Paso del 1.º TFC</h4>
+              <div id="i3-steps" class="text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 4: SEGUNDO TFC (REGLA DE BARROW) + PLANO PROPIO -->
+      <div id="int-sub-4" class="int-subpanel hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3 text-sm text-slate-700">
+          <h3 class="text-base font-bold text-navy-800">Integral Definida y Segundo Teorema Fundamental (Regla de Barrow)</h3>
+          <p>
+            Si \(f\) es continua sobre \([a, b]\) y \(F\) es cualquier antiderivada de \(f\), la integral definida se calcula restando la antiderivada evaluada en los límites:
+          </p>
+          <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-3 text-center text-navy-900">
+            \[\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a)\]
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm">
+            <strong>Ejemplo básico:</strong> \(\displaystyle\int_{0}^{2} 3x^2\,dx = \big[x^3\big]_0^2 = 2^3 - 0^3 = 8\).
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+            <div>
+              <h4 class="text-base font-bold text-navy-800">Simulador: Regla de Barrow</h4>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Elige una función básica, ajusta \([a, b]\) y observa cómo \(C\) se cancela en \(F(b)-F(a)\).
+              </p>
+            </div>
+
+            <div class="space-y-2" id="int-fn-buttons">
+              <button type="button" data-fn-id="0"
+                class="int-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-navy-800 bg-navy-800 text-white text-sm font-semibold transition-all flex items-center justify-between">
+                <span>1. \(f(x) = x^2\)</span>
+                <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded">Cuadrática básica</span>
+              </button>
+              <button type="button" data-fn-id="1"
+                class="int-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-navy-800 hover:border-slate-300 text-sm font-semibold transition-all flex items-center justify-between">
+                <span>2. \(f(x) = 2x + 1\)</span>
+                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Lineal básica</span>
+              </button>
+              <button type="button" data-fn-id="2"
+                class="int-fn-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-navy-800 hover:border-slate-300 text-sm font-semibold transition-all flex items-center justify-between">
+                <span>3. \(f(x) = 3x^2 - 2x + 1\)</span>
+                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Polinomio Zill</span>
+              </button>
+            </div>
+
+            <div class="space-y-4 pt-2 border-t border-slate-100">
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="slider-int-a" class="text-emerald-700">Límite inferior \(a\):</label>
+                  <span id="val-int-a" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-xs">0</span>
+                </div>
+                <input id="slider-int-a" type="range" min="-3" max="3" step="0.5" value="0" class="w-full accent-emerald" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="slider-int-b" class="text-emerald-700">Límite superior \(b\):</label>
+                  <span id="val-int-b" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-xs">2</span>
+                </div>
+                <input id="slider-int-b" type="range" min="-3" max="3" step="0.5" value="2" class="w-full accent-emerald" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-1">
+                  <label for="slider-int-c" class="text-orange-600">Constante arbitraria \(C\):</label>
+                  <span id="val-int-c" class="px-2 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-mono text-xs">0</span>
+                </div>
+                <input id="slider-int-c" type="range" min="-5" max="5" step="0.5" value="0" class="w-full accent-orange" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                  <span class="flex items-center gap-1.5 text-navy-800"><span class="w-3 h-1 bg-navy-800 rounded-full inline-block"></span> Integrando \(f(x)\)</span>
+                  <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 bg-emerald-400/40 border border-emerald-600 rounded inline-block"></span> Área \(f(x) \ge 0\)</span>
+                  <span class="flex items-center gap-1.5 text-orange-600"><span class="w-3 h-1 bg-orange-500 rounded-full inline-block"></span> Antiderivada \(F(x)+C\)</span>
+                </div>
+                <span id="int-orientation-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                  Límite invertido (\(a &gt; b\)): signo opuesto
+                </span>
+              </div>
+
+              <div class="relative w-full h-[300px] sm:h-[340px] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <canvas id="canvas-int-4" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h4 class="text-base font-bold text-navy-800">Desarrollo Paso a Paso • Regla de Barrow (2.º TFC)</h4>
+                <span id="int-result-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Resultado = 8/3
+                </span>
+              </div>
+              <div id="int-steps-container" class="space-y-3 text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 3: EVALUACIÓN CRONOMETRADA (QUIZ INTERACTIVO)     -->
+    <!-- ========================================================= -->
+    <section id="panel-quiz" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto">
+
+        <!-- 3A. Pantalla de Registro -->
+        <div id="quiz-register-screen" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-navy-800 text-white flex items-center justify-center shrink-0 shadow-md">
+              <svg class="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Evaluación Diagnóstica • 3.º BGU</span>
+              <h2 class="text-2xl font-bold text-navy-800 mt-0.5">Evaluación Cronometrada de Cálculo Básico</h2>
+              <p class="text-sm text-slate-600 mt-1">
+                10 ejercicios básicos basados en <strong>Dennis G. Zill</strong>: reglas algebraicas de derivación, familia de antiderivadas (\(+C\)), integral indefinida, Primer y Segundo Teorema Fundamental del Cálculo (Regla de Barrow).
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-800">10 Preguntas Básicas</div>
+              <div class="text-slate-500 mt-0.5">Orden aleatorio en cada intento</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-800">Cronómetro Activo</div>
+              <div class="text-slate-500 mt-0.5">Registra el tiempo total empleado</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-800">Retroalimentación Zill</div>
+              <div class="text-slate-500 mt-0.5">Explicación paso a paso tras cada respuesta</div>
+            </div>
+          </div>
+
+          <form id="quiz-start-form" class="space-y-4 pt-2 border-t border-slate-100" novalidate>
+            <div>
+              <label for="student-name-input" class="block text-sm font-bold text-navy-800 mb-1.5">
+                Nombre completo del estudiante <span class="text-red-500">*</span>
+              </label>
+              <input id="student-name-input" type="text" required maxlength="80"
+                placeholder="Ej. María Fernanda López Paredes"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy-800 focus:ring-2 focus:ring-navy-800/20 outline-none text-sm transition-all" />
+              <p id="student-name-error" class="hidden text-xs text-red-600 font-semibold mt-1.5">
+                Por favor, ingresa tu nombre antes de comenzar la evaluación.
+              </p>
+            </div>
+            <button type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+              <span>Comenzar Evaluación</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- 3B. Pantalla de Pregunta Activa -->
+        <div id="quiz-active-screen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="text-xs text-slate-500">Estudiante: <strong id="quiz-student-badge" class="text-navy-800"></strong></div>
+              <div id="quiz-progress-text" class="text-sm font-bold text-navy-800 mt-0.5">Pregunta 1 de 10</div>
+            </div>
+
+            <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-navy-800 text-white font-mono text-sm font-bold shadow-sm">
+              <svg class="w-4 h-4 text-orange-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="quiz-timer">00:00</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-navy-700 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span id="quiz-topic-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200"></span>
+            <span id="quiz-score-live" class="text-xs font-semibold text-slate-500">Aciertos: 0</span>
+          </div>
+
+          <div id="quiz-question-text" class="text-base sm:text-lg font-semibold text-navy-900 leading-relaxed py-1"></div>
+
+          <div id="quiz-options-container" class="grid grid-cols-1 gap-3"></div>
+
+          <div id="quiz-feedback-box" class="hidden rounded-xl p-4 sm:p-5 border text-sm space-y-2">
+            <div id="quiz-feedback-title" class="font-bold text-base flex items-center gap-2"></div>
+            <div id="quiz-feedback-body" class="text-slate-700 leading-relaxed space-y-1.5"></div>
+            <div class="pt-3 flex justify-end">
+              <button id="btn-next-question" type="button"
+                class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-bold text-sm shadow transition-all flex items-center gap-2">
+                <span id="btn-next-label">Siguiente Pregunta</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C. Pantalla de Reporte Final -->
+        <div id="quiz-result-screen" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div class="text-center space-y-2 border-b border-slate-100 pb-6">
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Reporte Final de Evaluación
+            </span>
+            <h2 class="text-2xl font-bold text-navy-800 mt-2">Resultados de <span id="res-student-name" class="text-orange-600"></span></h2>
+            <p class="text-xs text-slate-500">3.º de Bachillerato General Unificado • Cálculo Básico (Dennis G. Zill)</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-navy-800 text-white rounded-2xl p-5 text-center shadow-sm">
+              <div class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Calificación</div>
+              <div id="res-score" class="text-4xl font-extrabold text-emerald-400 mt-1">0 / 10</div>
+              <div id="res-percent" class="text-xs text-slate-300 mt-1">0% de acierto</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center">
+              <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Tiempo Total Empleado</div>
+              <div id="res-time" class="text-3xl font-extrabold text-navy-800 font-mono mt-2">00:00</div>
+              <div class="text-xs text-slate-500 mt-1">Formato mm:ss</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center">
+              <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Nivel de Desempeño</div>
+              <div id="res-level" class="text-xl font-extrabold text-orange-600 mt-2">—</div>
+              <div class="text-xs text-slate-500 mt-1">Escala BGU Ecuador</div>
+            </div>
+          </div>
+
+          <div id="res-diagnostic-box" class="rounded-xl p-4 sm:p-5 border bg-slate-50 border-slate-200 text-sm text-slate-700 space-y-2"></div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            <button id="btn-restart-quiz" type="button"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Reiniciar Evaluación</span>
+            </button>
+            <span class="text-xs text-slate-500">Al reiniciar, las 10 preguntas se barajan nuevamente y el cronómetro vuelve a 00:00.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Plataforma Educativa de Cálculo • 3.º BGU (Ecuador)</div>
+      <div>Rigor y notación basados en <em>Cálculo diferencial</em> y <em>Cálculo integral</em> de Dennis G. Zill.</div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT PURO: RENDERIZADO KATEX, CANVAS Y QUIZ         -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------
+       * 1. UTILIDADES DE RENDERIZADO KATEX Y FORMATO NUMÉRICO
+       * ------------------------------------------------------- */
+      const KATEX_OPTIONS = {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      };
+
+      function renderMath(targetEl) {
+        const el = targetEl || document.body;
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(el, KATEX_OPTIONS);
+        }
+      }
+
+      function renderTexInto(el, tex, displayMode) {
+        if (!el) return;
+        if (typeof window.katex !== 'undefined') {
+          window.katex.render(tex, el, { displayMode: !!displayMode, throwOnError: false, strict: false });
+        } else {
+          el.textContent = displayMode ? `\\[${tex}\\]` : `\\(${tex}\\)`;
+        }
+      }
+
+      function cleanNum(num, decimals = 2) {
+        if (Math.abs(num) < 1e-9) return 0;
+        return Number(num.toFixed(decimals));
+      }
+
+      function fmtNum(num, decimals = 2) {
+        return String(cleanNum(num, decimals));
+      }
+
+      function gcd(a, b) {
+        let x = Math.abs(a), y = Math.abs(b);
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function toFractionObj(decimalVal) {
+        const scale = 24;
+        const num = Math.round(decimalVal * scale);
+        if (Math.abs(decimalVal - num / scale) < 1e-7) {
+          const g = gcd(num, scale);
+          return { n: num / g, d: scale / g };
+        }
+        return null;
+      }
+
+      function formatExactTex(decimalVal) {
+        const frac = toFractionObj(decimalVal);
+        if (frac) {
+          if (frac.n === 0) return '0';
+          if (frac.d === 1) return String(frac.n);
+          const sign = frac.n < 0 ? '-' : '';
+          return `${sign}\\frac{${Math.abs(frac.n)}}{${frac.d}}`;
+        }
+        return fmtNum(decimalVal, 3);
+      }
+
+      function formatTerm(coef, power, isFirst) {
+        const c = cleanNum(coef, 4);
+        if (c === 0) return '';
+        const absC = Math.abs(c);
+        const sign = c < 0 ? (isFirst ? '-' : ' - ') : (isFirst ? '' : ' + ');
+        let coefStr = '';
+        if (power === 0 || absC !== 1) {
+          coefStr = fmtNum(absC, 2);
+        }
+        let varStr = '';
+        if (power === 1) varStr = 'x';
+        else if (power > 1) varStr = `x^{${power}}`;
+        return `${sign}${coefStr}${varStr}`;
+      }
+
+      function formatFracTerm(num, den, power, isFirst) {
+        if (num === 0) return '';
+        const g = gcd(num, den);
+        const sn = num / g;
+        const sd = den / g;
+        const sign = sn < 0 ? (isFirst ? '-' : ' - ') : (isFirst ? '' : ' + ');
+        const absN = Math.abs(sn);
+        let coefStr = '';
+        if (sd === 1) {
+          if (power === 0 || absN !== 1) coefStr = String(absN);
+        } else {
+          coefStr = `\\frac{${absN}}{${sd}}`;
+        }
+        let varStr = '';
+        if (power === 1) varStr = 'x';
+        else if (power > 1) varStr = `x^{${power}}`;
+        return `${sign}${coefStr}${varStr}`;
+      }
+
+      /* -------------------------------------------------------
+       * 2. NAVEGACIÓN PRINCIPAL Y SUB-PESTAÑAS
+       * ------------------------------------------------------- */
+      const tabButtons = document.querySelectorAll('.nav-tab');
+      const tabPanels = {
+        derivadas: document.getElementById('panel-derivadas'),
+        integrales: document.getElementById('panel-integrales'),
+        quiz: document.getElementById('panel-quiz')
+      };
+      let activeTab = 'derivadas';
+      let activeDerivSub = 'deriv-sub-1';
+      let activeIntSub = 'int-sub-1';
+
+      function switchTab(tabKey) {
+        activeTab = tabKey;
+        tabButtons.forEach((btn) => {
+          const isActive = btn.dataset.tab === tabKey;
+          btn.classList.toggle('bg-white', isActive);
+          btn.classList.toggle('text-navy-800', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
+          btn.classList.toggle('text-slate-200', !isActive);
+          btn.classList.toggle('hover:text-white', !isActive);
+          btn.classList.toggle('hover:bg-white/10', !isActive);
+        });
+        Object.keys(tabPanels).forEach((key) => {
+          tabPanels[key].classList.toggle('hidden', key !== tabKey);
+        });
+        if (tabKey === 'derivadas') redrawActiveDerivCanvas();
+        else if (tabKey === 'integrales') redrawActiveIntCanvas();
+        renderMath(tabPanels[tabKey]);
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      const derivSubTabs = document.querySelectorAll('.deriv-subtab');
+      const derivSubPanels = document.querySelectorAll('.deriv-subpanel');
+
+      function switchDerivSubTab(targetId) {
+        activeDerivSub = targetId;
+        derivSubTabs.forEach((btn) => {
+          const active = btn.dataset.derivTab === targetId;
+          btn.classList.toggle('bg-navy-800', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('hover:text-navy-800', !active);
+          btn.classList.toggle('hover:bg-white/70', !active);
+        });
+        derivSubPanels.forEach((panel) => {
+          const isTarget = panel.id === targetId;
+          panel.classList.toggle('hidden', !isTarget);
+          if (isTarget) renderMath(panel);
+        });
+        redrawActiveDerivCanvas();
+      }
+
+      derivSubTabs.forEach((btn) => {
+        btn.addEventListener('click', () => switchDerivSubTab(btn.dataset.derivTab));
+      });
+
+      const intSubTabs = document.querySelectorAll('.int-subtab');
+      const intSubPanels = document.querySelectorAll('.int-subpanel');
+
+      function switchIntSubTab(targetId) {
+        activeIntSub = targetId;
+        intSubTabs.forEach((btn) => {
+          const active = btn.dataset.intTab === targetId;
+          btn.classList.toggle('bg-navy-800', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('hover:text-navy-800', !active);
+          btn.classList.toggle('hover:bg-white/70', !active);
+        });
+        intSubPanels.forEach((panel) => {
+          const isTarget = panel.id === targetId;
+          panel.classList.toggle('hidden', !isTarget);
+          if (isTarget) renderMath(panel);
+        });
+        redrawActiveIntCanvas();
+      }
+
+      intSubTabs.forEach((btn) => {
+        btn.addEventListener('click', () => switchIntSubTab(btn.dataset.intTab));
+      });
+
+      /* -------------------------------------------------------
+       * 3. UTILIDADES COMPARTIDAS DE PLANO CARTESIANO EN CANVAS
+       * ------------------------------------------------------- */
+      function setupHiDPICanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(280, Math.floor(rect.width));
+        const height = Math.max(240, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width, height };
+      }
+
+      function createTransform(width, height, xMin, xMax, yMin, yMax) {
+        const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * width;
+        const toPxY = (y) => height - ((y - yMin) / (yMax - yMin)) * height;
+        return { toPxX, toPxY, xMin, xMax, yMin, yMax };
+      }
+
+      function drawGridAndAxes(ctx, width, height, tf) {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, width, height);
+
+        const xSpan = tf.xMax - tf.xMin;
+        const ySpan = tf.yMax - tf.yMin;
+        const xStep = xSpan <= 10 ? 1 : 2;
+        const yStep = ySpan <= 14 ? 1 : (ySpan <= 28 ? 2 : 5);
+
+        for (let x = Math.ceil(tf.xMin); x <= Math.floor(tf.xMax); x += xStep) {
+          const px = tf.toPxX(x);
+          ctx.strokeStyle = x === 0 ? '#64748b' : '#e2e8f0';
+          ctx.lineWidth = x === 0 ? 1.6 : 1;
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, height);
+          ctx.stroke();
+        }
+
+        for (let y = Math.ceil(tf.yMin / yStep) * yStep; y <= Math.floor(tf.yMax); y += yStep) {
+          const py = tf.toPxY(y);
+          ctx.strokeStyle = y === 0 ? '#64748b' : '#e2e8f0';
+          ctx.lineWidth = y === 0 ? 1.6 : 1;
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(width, py);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const axisY = Math.min(Math.max(tf.toPxY(0), 14), height - 16);
+        const axisX = Math.min(Math.max(tf.toPxX(0), 18), width - 22);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let x = Math.ceil(tf.xMin); x <= Math.floor(tf.xMax); x += xStep) {
+          if (x === 0) continue;
+          const px = tf.toPxX(x);
+          if (px > 15 && px < width - 15) ctx.fillText(String(x), px, axisY + 4);
+        }
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let y = Math.ceil(tf.yMin / yStep) * yStep; y <= Math.floor(tf.yMax); y += yStep) {
+          if (y === 0) continue;
+          const py = tf.toPxY(y);
+          if (py > 12 && py < height - 12) ctx.fillText(String(y), axisX - 5, py);
+        }
+
+        ctx.fillStyle = '#0b1f3a';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('x', width - 8, axisY - 14);
+        ctx.textAlign = 'left';
+        ctx.fillText('y', axisX + 8, 12);
+      }
+
+      function drawCurve(ctx, tf, height, xMin, xMax, fn, color, lineWidth, dashed) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        const steps = 240;
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const py = tf.toPxY(fn(x));
+          if (py < -200 || py > height + 200) {
+            started = false;
+            continue;
+          }
+          if (!started) { ctx.moveTo(tf.toPxX(x), py); started = true; }
+          else ctx.lineTo(tf.toPxX(x), py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function autoRangeY(fns, xMin, xMax, minSpan = 5) {
+        let samples = [-minSpan, minSpan];
+        for (let x = xMin + 0.5; x <= xMax - 0.5; x += 0.25) {
+          fns.forEach((fn) => samples.push(fn(x)));
+        }
+        const yMin = Math.max(-24, Math.min(...samples));
+        const yMax = Math.min(24, Math.max(...samples));
+        const pad = Math.max(2, (yMax - yMin) * 0.14);
+        return [yMin - pad, yMax + pad];
+      }
+
+      /* -------------------------------------------------------
+       * 4. SECCIÓN 1: LABORATORIO DE DERIVADAS (4 REGLAS)
+       * ------------------------------------------------------- */
+      // Regla 1: Función Constante
+      const d1SliderC = document.getElementById('d1-slider-c');
+      const d1ValC = document.getElementById('d1-val-c');
+      const d1FnDisplay = document.getElementById('d1-fn-display');
+      const d1Steps = document.getElementById('d1-steps');
+      const canvasDeriv1 = document.getElementById('canvas-deriv-1');
+
+      function updateDeriv1() {
+        const c = parseInt(d1SliderC.value, 10);
+        d1ValC.textContent = String(c);
+        renderTexInto(d1FnDisplay, `f(x) = ${c}`, false);
+        d1Steps.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div>\\[f'(x) = \\frac{d}{dx}[${c}] = 0\\]</div>
+            <p class="text-xs text-slate-600">Sin importar el valor de \\(c\\), la función derivada siempre coincide con el eje horizontal \\(y = 0\\).</p>
+          </div>
+        `;
+        renderMath(d1Steps);
+        drawDeriv1();
+      }
+
+      function drawDeriv1() {
+        if (activeTab !== 'derivadas' || activeDerivSub !== 'deriv-sub-1') return;
+        const c = parseInt(d1SliderC.value, 10);
+        const { ctx, width, height } = setupHiDPICanvas(canvasDeriv1);
+        const tf = createTransform(width, height, -4, 4, -6.5, 6.5);
+        drawGridAndAxes(ctx, width, height, tf);
+        drawCurve(ctx, tf, height, -4, 4, () => c, '#0b1f3a', 3);
+        drawCurve(ctx, tf, height, -4, 4, () => 0, '#f97316', 2.6);
+      }
+      d1SliderC.addEventListener('input', updateDeriv1);
+
+      // Regla 2: Potencia
+      const d2SliderN = document.getElementById('d2-slider-n');
+      const d2ValN = document.getElementById('d2-val-n');
+      const d2FnDisplay = document.getElementById('d2-fn-display');
+      const d2Steps = document.getElementById('d2-steps');
+      const canvasDeriv2 = document.getElementById('canvas-deriv-2');
+
+      function updateDeriv2() {
+        const n = parseInt(d2SliderN.value, 10);
+        d2ValN.textContent = String(n);
+        const fxTex = n === 1 ? 'x' : `x^{${n}}`;
+        const fpTex = n === 1 ? '1' : (n === 2 ? '2x' : `${n}x^{${n - 1}}`);
+        renderTexInto(d2FnDisplay, `f(x) = ${fxTex}`, false);
+        d2Steps.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div>\\[f'(x) = \\frac{d}{dx}\\left[${fxTex}\\right] = ${n}x^{${n}-1} = ${fpTex}\\]</div>
+            <p class="text-xs text-slate-600">El exponente \\(n = ${n}\\) baja como coeficiente y el nuevo exponente queda en \\(${n - 1}\\).</p>
+          </div>
+        `;
+        renderMath(d2Steps);
+        drawDeriv2();
+      }
+
+      function drawDeriv2() {
+        if (activeTab !== 'derivadas' || activeDerivSub !== 'deriv-sub-2') return;
+        const n = parseInt(d2SliderN.value, 10);
+        const f = (x) => Math.pow(x, n);
+        const fp = (x) => n * Math.pow(x, n - 1);
+        const { ctx, width, height } = setupHiDPICanvas(canvasDeriv2);
+        const [yMin, yMax] = autoRangeY([f, fp], -3.5, 3.5, 5);
+        const tf = createTransform(width, height, -3.5, 3.5, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+        drawCurve(ctx, tf, height, -3.5, 3.5, f, '#0b1f3a', 2.8);
+        drawCurve(ctx, tf, height, -3.5, 3.5, fp, '#f97316', 2.5);
+      }
+      d2SliderN.addEventListener('input', updateDeriv2);
+
+      // Regla 3: Múltiplo Constante
+      const d3SliderC = document.getElementById('d3-slider-c');
+      const d3SliderN = document.getElementById('d3-slider-n');
+      const d3ValC = document.getElementById('d3-val-c');
+      const d3ValN = document.getElementById('d3-val-n');
+      const d3FnDisplay = document.getElementById('d3-fn-display');
+      const d3Steps = document.getElementById('d3-steps');
+      const canvasDeriv3 = document.getElementById('canvas-deriv-3');
+
+      function updateDeriv3() {
+        const c = parseInt(d3SliderC.value, 10);
+        const n = parseInt(d3SliderN.value, 10);
+        d3ValC.textContent = String(c);
+        d3ValN.textContent = String(n);
+
+        const fxTex = c === 0 ? '0' : formatTerm(c, n, true);
+        const xPowTex = n === 1 ? 'x' : `x^{${n}}`;
+        const powDerivTex = n === 1 ? '1' : (n === 2 ? '2x' : `${n}x^{${n - 1}}`);
+        const fpTex = c === 0 ? '0' : formatTerm(c * n, n - 1, true);
+
+        renderTexInto(d3FnDisplay, `f(x) = ${fxTex}`, false);
+        d3Steps.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div>\\[f'(x) = \\frac{d}{dx}\\left[${fxTex}\\right] = ${c}\\cdot\\frac{d}{dx}\\left[${xPowTex}\\right] = ${c}\\cdot(${powDerivTex}) = ${fpTex}\\]</div>
+            <p class="text-xs text-slate-600">Primero se extrae la constante \\(c = ${c}\\) y luego se aplica la regla de la potencia sobre \\(${xPowTex}\\).</p>
+          </div>
+        `;
+        renderMath(d3Steps);
+        drawDeriv3();
+      }
+
+      function drawDeriv3() {
+        if (activeTab !== 'derivadas' || activeDerivSub !== 'deriv-sub-3') return;
+        const c = parseInt(d3SliderC.value, 10);
+        const n = parseInt(d3SliderN.value, 10);
+        const f = (x) => c * Math.pow(x, n);
+        const fp = (x) => c * n * Math.pow(x, n - 1);
+        const { ctx, width, height } = setupHiDPICanvas(canvasDeriv3);
+        const [yMin, yMax] = autoRangeY([f, fp], -3.5, 3.5, 5);
+        const tf = createTransform(width, height, -3.5, 3.5, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+        drawCurve(ctx, tf, height, -3.5, 3.5, f, '#0b1f3a', 2.8);
+        drawCurve(ctx, tf, height, -3.5, 3.5, fp, '#f97316', 2.5);
+      }
+      [d3SliderC, d3SliderN].forEach((el) => el.addEventListener('input', updateDeriv3));
+
+      // Regla 4: Suma y Diferencia
+      const d4SliderA = document.getElementById('d4-slider-a');
+      const d4SliderN = document.getElementById('d4-slider-n');
+      const d4SliderB = document.getElementById('d4-slider-b');
+      const d4SliderC = document.getElementById('d4-slider-c');
+      const d4ValA = document.getElementById('d4-val-a');
+      const d4ValN = document.getElementById('d4-val-n');
+      const d4ValB = document.getElementById('d4-val-b');
+      const d4ValC = document.getElementById('d4-val-c');
+      const d4FnDisplay = document.getElementById('d4-fn-display');
+      const d4Steps = document.getElementById('d4-steps');
+      const canvasDeriv4 = document.getElementById('canvas-deriv-4');
+
+      function getD4Params() {
+        return {
+          a: parseInt(d4SliderA.value, 10),
+          n: parseInt(d4SliderN.value, 10),
+          b: parseInt(d4SliderB.value, 10),
+          c: parseInt(d4SliderC.value, 10)
+        };
+      }
+
+      function updateDeriv4() {
+        const p = getD4Params();
+        d4ValA.textContent = String(p.a);
+        d4ValN.textContent = String(p.n);
+        d4ValB.textContent = String(p.b);
+        d4ValC.textContent = String(p.c);
+
+        const terms = [];
+        const t1 = formatTerm(p.a, p.n, true);
+        if (t1) terms.push(t1);
+        const t2 = formatTerm(p.b, 1, terms.length === 0);
+        if (t2) terms.push(t2);
+        const t3 = formatTerm(p.c, 0, terms.length === 0);
+        if (t3) terms.push(t3);
+        const fxTex = terms.length ? terms.join('') : '0';
+
+        renderTexInto(d4FnDisplay, `f(x) = ${fxTex}`, false);
+
+        const sumParts = [];
+        if (p.a !== 0) sumParts.push(`\\frac{d}{dx}\\left[${formatTerm(p.a, p.n, true)}\\right]`);
+        if (p.b !== 0) {
+          const sB = p.b < 0 ? (sumParts.length ? ' - ' : '-') : (sumParts.length ? ' + ' : '');
+          sumParts.push(`${sB}\\frac{d}{dx}\\left[${formatTerm(Math.abs(p.b), 1, true)}\\right]`);
+        }
+        if (p.c !== 0) {
+          const sC = p.c < 0 ? (sumParts.length ? ' - ' : '-') : (sumParts.length ? ' + ' : '');
+          sumParts.push(`${sC}\\frac{d}{dx}\\left[${Math.abs(p.c)}\\right]`);
+        }
+        const step2 = sumParts.length ? `f'(x) = ${sumParts.join('')}` : `f'(x) = \\frac{d}{dx}[0] = 0`;
+
+        let fpTex = '0';
+        if (p.n === 1) {
+          fpTex = String(p.a + p.b);
+        } else {
+          const dTerms = [];
+          const dt1 = formatTerm(p.a * p.n, p.n - 1, true);
+          if (dt1) dTerms.push(dt1);
+          const dt2 = formatTerm(p.b, 0, dTerms.length === 0);
+          if (dt2) dTerms.push(dt2);
+          fpTex = dTerms.length ? dTerms.join('') : '0';
+        }
+
+        d4Steps.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-navy-700 uppercase mb-1">1. Separar término a término</div>
+              <div class="overflow-x-auto">\\[${step2}\\]</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-800 uppercase mb-1">2. Derivada simplificada</div>
+              <div class="overflow-x-auto text-emerald-900 font-semibold">\\[f'(x) = ${fpTex}\\]</div>
+            </div>
+          </div>
+        `;
+        renderMath(d4Steps);
+        drawDeriv4();
+      }
+
+      function drawDeriv4() {
+        if (activeTab !== 'derivadas' || activeDerivSub !== 'deriv-sub-4') return;
+        const p = getD4Params();
+        const f = (x) => p.a * Math.pow(x, p.n) + p.b * x + p.c;
+        const fp = (x) => p.a * p.n * Math.pow(x, p.n - 1) + p.b;
+        const { ctx, width, height } = setupHiDPICanvas(canvasDeriv4);
+        const [yMin, yMax] = autoRangeY([f, fp], -3.5, 3.5, 5);
+        const tf = createTransform(width, height, -3.5, 3.5, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+        drawCurve(ctx, tf, height, -3.5, 3.5, f, '#0b1f3a', 2.8);
+        drawCurve(ctx, tf, height, -3.5, 3.5, fp, '#f97316', 2.5);
+      }
+      [d4SliderA, d4SliderN, d4SliderB, d4SliderC].forEach((el) => el.addEventListener('input', updateDeriv4));
+
+      function redrawActiveDerivCanvas() {
+        if (activeDerivSub === 'deriv-sub-1') drawDeriv1();
+        else if (activeDerivSub === 'deriv-sub-2') drawDeriv2();
+        else if (activeDerivSub === 'deriv-sub-3') drawDeriv3();
+        else if (activeDerivSub === 'deriv-sub-4') drawDeriv4();
+      }
+
+      /* -------------------------------------------------------
+       * 5. SECCIÓN 2: LABORATORIO DE INTEGRALES (4 SUB-TABS)
+       * ------------------------------------------------------- */
+      // Sub-tab 1: Antiderivada y Familia (+C)
+      const I1_FNS = [
+        { fTex: '2x', FTex: 'x^2', f: (x) => 2 * x, F: (x) => x * x },
+        { fTex: '3x^2', FTex: 'x^3', f: (x) => 3 * x * x, F: (x) => x * x * x },
+        { fTex: '2', FTex: '2x', f: () => 2, F: (x) => 2 * x }
+      ];
+      let i1FnIdx = 0;
+      const i1FnButtons = document.querySelectorAll('.i1-fn-btn');
+      const i1SliderC = document.getElementById('i1-slider-c');
+      const i1ValC = document.getElementById('i1-val-c');
+      const i1Steps = document.getElementById('i1-steps');
+      const canvasInt1 = document.getElementById('canvas-int-1');
+
+      i1FnButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          i1FnIdx = parseInt(btn.dataset.i1Fn, 10);
+          i1FnButtons.forEach((b) => {
+            const active = parseInt(b.dataset.i1Fn, 10) === i1FnIdx;
+            b.classList.toggle('border-navy-800', active);
+            b.classList.toggle('bg-navy-800', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border-slate-200', !active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-navy-800', !active);
+          });
+          updateInt1();
+        });
+      });
+
+      function updateInt1() {
+        const fnObj = I1_FNS[i1FnIdx];
+        const C = parseFloat(i1SliderC.value);
+        i1ValC.textContent = fmtNum(C, 1);
+        const cTerm = C === 0 ? '' : (C > 0 ? ` + ${fmtNum(C, 1)}` : ` - ${fmtNum(Math.abs(C), 1)}`);
+        i1Steps.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div class="text-xs font-bold uppercase text-emerald-900">Verificación de la Familia de Antiderivadas</div>
+            <div class="overflow-x-auto">\\[G(x) = ${fnObj.FTex}${cTerm} \\quad \\Longrightarrow \\quad G'(x) = \\frac{d}{dx}\\left[${fnObj.FTex}${cTerm}\\right] = ${fnObj.fTex} + 0 = ${fnObj.fTex}\\]</div>
+            <p class="text-xs text-slate-700">Al cambiar \\(C = ${fmtNum(C, 1)}\\), la curva naranja se desplaza verticalmente sin modificar su derivada \\(f(x)\\).</p>
+          </div>
+        `;
+        renderMath(i1Steps);
+        drawInt1();
+      }
+
+      function drawInt1() {
+        if (activeTab !== 'integrales' || activeIntSub !== 'int-sub-1') return;
+        const fnObj = I1_FNS[i1FnIdx];
+        const C = parseFloat(i1SliderC.value);
+        const { ctx, width, height } = setupHiDPICanvas(canvasInt1);
+        const [yMin, yMax] = autoRangeY([fnObj.f, (x) => fnObj.F(x) + C], -3.5, 3.5, 5);
+        const tf = createTransform(width, height, -3.5, 3.5, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+        [-4, -2, 2, 4].forEach((k) => {
+          drawCurve(ctx, tf, height, -3.5, 3.5, (x) => fnObj.F(x) + C + k, 'rgba(100,116,139,0.45)', 1.3, true);
+        });
+        drawCurve(ctx, tf, height, -3.5, 3.5, (x) => fnObj.F(x) + C, '#f97316', 2.7);
+        drawCurve(ctx, tf, height, -3.5, 3.5, fnObj.f, '#0b1f3a', 2.7);
+      }
+      i1SliderC.addEventListener('input', updateInt1);
+
+      // Sub-tab 2: Integral Indefinida
+      const i2SliderA = document.getElementById('i2-slider-a');
+      const i2SliderB = document.getElementById('i2-slider-b');
+      const i2SliderC = document.getElementById('i2-slider-c');
+      const i2SliderBigC = document.getElementById('i2-slider-C');
+      const i2ValA = document.getElementById('i2-val-a');
+      const i2ValB = document.getElementById('i2-val-b');
+      const i2ValC = document.getElementById('i2-val-c');
+      const i2ValBigC = document.getElementById('i2-val-C');
+      const i2Steps = document.getElementById('i2-steps');
+      const canvasInt2 = document.getElementById('canvas-int-2');
+
+      function getI2Params() {
+        return {
+          a: parseInt(i2SliderA.value, 10),
+          b: parseInt(i2SliderB.value, 10),
+          c: parseInt(i2SliderC.value, 10),
+          C: parseFloat(i2SliderBigC.value)
+        };
+      }
+
+      function updateInt2() {
+        const p = getI2Params();
+        i2ValA.textContent = String(p.a);
+        i2ValB.textContent = String(p.b);
+        i2ValC.textContent = String(p.c);
+        i2ValBigC.textContent = fmtNum(p.C, 1);
+
+        const fTerms = [];
+        const ft1 = formatTerm(p.a, 2, true);
+        if (ft1) fTerms.push(ft1);
+        const ft2 = formatTerm(p.b, 1, fTerms.length === 0);
+        if (ft2) fTerms.push(ft2);
+        const ft3 = formatTerm(p.c, 0, fTerms.length === 0);
+        if (ft3) fTerms.push(ft3);
+        const fxTex = fTerms.length ? fTerms.join('') : '0';
+
+        const FTerms = [];
+        const Ft1 = formatFracTerm(p.a, 3, 3, true);
+        if (Ft1) FTerms.push(Ft1);
+        const Ft2 = formatFracTerm(p.b, 2, 2, FTerms.length === 0);
+        if (Ft2) FTerms.push(Ft2);
+        const Ft3 = formatFracTerm(p.c, 1, 1, FTerms.length === 0);
+        if (Ft3) FTerms.push(Ft3);
+        const FBaseTex = FTerms.length ? FTerms.join('') : '0';
+        const cNumTex = p.C === 0 ? '' : (p.C > 0 ? ` + ${fmtNum(p.C, 1)}` : ` - ${fmtNum(Math.abs(p.C), 1)}`);
+
+        i2Steps.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-navy-700 uppercase mb-1">1. Integral indefinida planteada</div>
+              <div class="overflow-x-auto">\\[\\int \\left(${fxTex}\\right) dx\\]</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200">
+              <div class="text-xs font-bold text-orange-800 uppercase mb-1">2. Primitiva general y curva con \\(C=${fmtNum(p.C, 1)}\\)</div>
+              <div class="overflow-x-auto font-semibold text-navy-900">\\[F(x) + C = ${FBaseTex} + C\\]</div>
+              <div class="overflow-x-auto text-xs text-orange-800">Graficada: \\(G(x) = ${FBaseTex}${cNumTex}\\)</div>
+            </div>
+          </div>
+        `;
+        renderMath(i2Steps);
+        drawInt2();
+      }
+
+      function drawInt2() {
+        if (activeTab !== 'integrales' || activeIntSub !== 'int-sub-2') return;
+        const p = getI2Params();
+        const f = (x) => p.a * x * x + p.b * x + p.c;
+        const G = (x) => (p.a / 3) * x * x * x + (p.b / 2) * x * x + p.c * x + p.C;
+        const { ctx, width, height } = setupHiDPICanvas(canvasInt2);
+        const [yMin, yMax] = autoRangeY([f, G], -3.5, 3.5, 5);
+        const tf = createTransform(width, height, -3.5, 3.5, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+        drawCurve(ctx, tf, height, -3.5, 3.5, G, '#f97316', 2.7);
+        drawCurve(ctx, tf, height, -3.5, 3.5, f, '#0b1f3a', 2.7);
+      }
+      [i2SliderA, i2SliderB, i2SliderC, i2SliderBigC].forEach((el) => el.addEventListener('input', updateInt2));
+
+      // Sub-tab 3: Primer TFC
+      const I3_FNS = [
+        { ftTex: '2t', fxTex: '2x', FTex: 'x^2', f: (t) => 2 * t, F: (t) => t * t },
+        { ftTex: '3t^2', fxTex: '3x^2', FTex: 'x^3', f: (t) => 3 * t * t, F: (t) => t * t * t },
+        { ftTex: '2t + 1', fxTex: '2x + 1', FTex: 'x^2 + x', f: (t) => 2 * t + 1, F: (t) => t * t + t }
+      ];
+      let i3FnIdx = 0;
+      const i3FnButtons = document.querySelectorAll('.i3-fn-btn');
+      const i3SliderA = document.getElementById('i3-slider-a');
+      const i3SliderX = document.getElementById('i3-slider-x');
+      const i3ValA = document.getElementById('i3-val-a');
+      const i3ValX = document.getElementById('i3-val-x');
+      const i3Steps = document.getElementById('i3-steps');
+      const canvasInt3 = document.getElementById('canvas-int-3');
+
+      i3FnButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          i3FnIdx = parseInt(btn.dataset.i3Fn, 10);
+          i3FnButtons.forEach((b) => {
+            const active = parseInt(b.dataset.i3Fn, 10) === i3FnIdx;
+            b.classList.toggle('border-navy-800', active);
+            b.classList.toggle('bg-navy-800', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border-slate-200', !active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-navy-800', !active);
+          });
+          updateInt3();
+        });
+      });
+
+      function updateInt3() {
+        const fnObj = I3_FNS[i3FnIdx];
+        const a = parseFloat(i3SliderA.value);
+        const xVal = parseFloat(i3SliderX.value);
+        i3ValA.textContent = fmtNum(a, 1);
+        i3ValX.textContent = fmtNum(xVal, 1);
+
+        const GxVal = fnObj.F(xVal) - fnObj.F(a);
+        const FaExact = formatExactTex(fnObj.F(a));
+        const GxExact = formatExactTex(GxVal);
+
+        i3Steps.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-navy-700 uppercase mb-1">1. Área acumulada \\(G(x)\\)</div>
+              <div class="overflow-x-auto">\\[G(x) = \\int_{${fmtNum(a, 1)}}^{x} (${fnObj.ftTex})\\,dt = ${fnObj.FTex} - (${FaExact})\\]</div>
+              <div class="text-xs text-slate-600 mt-1">En \\(x = ${fmtNum(xVal, 1)}\\): \\(G(${fmtNum(xVal, 1)}) = ${GxExact} \\approx ${fmtNum(GxVal, 2)}\\)</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-800 uppercase mb-1">2. Derivada según el 1.º TFC</div>
+              <div class="overflow-x-auto text-emerald-900 font-semibold">\\[G'(x) = \\frac{d}{dx}\\left[\\int_{${fmtNum(a, 1)}}^{x} (${fnObj.ftTex})\\,dt\\right] = ${fnObj.fxTex}\\]</div>
+              <div class="text-xs text-slate-700 mt-1">Coincide exactamente con \\(f(x) = ${fnObj.fxTex}\\).</div>
+            </div>
+          </div>
+        `;
+        renderMath(i3Steps);
+        drawInt3();
+      }
+
+      function drawInt3() {
+        if (activeTab !== 'integrales' || activeIntSub !== 'int-sub-3') return;
+        const fnObj = I3_FNS[i3FnIdx];
+        const a = parseFloat(i3SliderA.value);
+        const xVal = parseFloat(i3SliderX.value);
+        const G = (t) => fnObj.F(t) - fnObj.F(a);
+
+        const { ctx, width, height } = setupHiDPICanvas(canvasInt3);
+        const [yMin, yMax] = autoRangeY([fnObj.f, G], -3.2, 3.2, 5);
+        const tf = createTransform(width, height, -3.2, 3.2, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+
+        if (Math.abs(xVal - a) > 1e-6) {
+          const left = Math.min(a, xVal);
+          const right = Math.max(a, xVal);
+          const slices = 140;
+          const dx = (right - left) / slices;
+          const zeroY = tf.toPxY(0);
+          for (let i = 0; i < slices; i++) {
+            const t1 = left + i * dx;
+            const t2 = t1 + dx;
+            const ym = fnObj.f((t1 + t2) / 2);
+            ctx.beginPath();
+            ctx.moveTo(tf.toPxX(t1), zeroY);
+            ctx.lineTo(tf.toPxX(t1), tf.toPxY(fnObj.f(t1)));
+            ctx.lineTo(tf.toPxX(t2), tf.toPxY(fnObj.f(t2)));
+            ctx.lineTo(tf.toPxX(t2), zeroY);
+            ctx.closePath();
+            ctx.fillStyle = ym >= 0 ? 'rgba(16, 185, 129, 0.28)' : 'rgba(249, 115, 22, 0.24)';
+            ctx.fill();
+          }
+        }
+
+        drawCurve(ctx, tf, height, -3.2, 3.2, G, '#f97316', 2.6);
+        drawCurve(ctx, tf, height, -3.2, 3.2, fnObj.f, '#0b1f3a', 2.8);
+
+        // Marcador en x
+        const px = tf.toPxX(xVal);
+        const py = tf.toPxY(G(xVal));
+        if (py >= -10 && py <= height + 10) {
+          ctx.save();
+          ctx.fillStyle = '#f97316';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      [i3SliderA, i3SliderX].forEach((el) => el.addEventListener('input', updateInt3));
+
+      // Sub-tab 4: Segundo TFC (Regla de Barrow)
+      const INTEGRAL_FUNCTIONS = [
+        { id: 0, fTex: 'x^2', FTex: '\\frac{1}{3}x^3', f: (x) => x * x, F: (x) => (x * x * x) / 3 },
+        { id: 1, fTex: '2x + 1', FTex: 'x^2 + x', f: (x) => 2 * x + 1, F: (x) => x * x + x },
+        { id: 2, fTex: '3x^2 - 2x + 1', FTex: 'x^3 - x^2 + x', f: (x) => 3 * x * x - 2 * x + 1, F: (x) => x * x * x - x * x + x }
+      ];
+
+      let selectedIntFnIdx = 0;
+      const intFnButtons = document.querySelectorAll('.int-fn-btn');
+      const sliderIntA = document.getElementById('slider-int-a');
+      const sliderIntB = document.getElementById('slider-int-b');
+      const sliderIntC = document.getElementById('slider-int-c');
+      const valIntA = document.getElementById('val-int-a');
+      const valIntB = document.getElementById('val-int-b');
+      const valIntC = document.getElementById('val-int-c');
+      const intStepsContainer = document.getElementById('int-steps-container');
+      const intResultBadge = document.getElementById('int-result-badge');
+      const intOrientationBadge = document.getElementById('int-orientation-badge');
+      const canvasInt4 = document.getElementById('canvas-int-4');
+
+      intFnButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedIntFnIdx = parseInt(btn.dataset.fnId, 10);
+          intFnButtons.forEach((b) => {
+            const active = parseInt(b.dataset.fnId, 10) === selectedIntFnIdx;
+            b.classList.toggle('border-navy-800', active);
+            b.classList.toggle('bg-navy-800', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border-slate-200', !active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-navy-800', !active);
+          });
+          updateInt4();
+        });
+      });
+
+      function updateInt4() {
+        const fnObj = INTEGRAL_FUNCTIONS[selectedIntFnIdx];
+        const a = parseFloat(sliderIntA.value);
+        const b = parseFloat(sliderIntB.value);
+        const C = parseFloat(sliderIntC.value);
+
+        valIntA.textContent = fmtNum(a, 1);
+        valIntB.textContent = fmtNum(b, 1);
+        valIntC.textContent = fmtNum(C, 1);
+        intOrientationBadge.classList.toggle('hidden', a <= b);
+
+        const Fa = fnObj.F(a);
+        const Fb = fnObj.F(b);
+        const Ga = Fa + C;
+        const Gb = Fb + C;
+        const integralVal = Fb - Fa;
+
+        const exactResTex = formatExactTex(integralVal);
+        const exactFbTex = formatExactTex(Fb);
+        const exactFaTex = formatExactTex(Fa);
+        const exactGbTex = formatExactTex(Gb);
+        const exactGaTex = formatExactTex(Ga);
+        const cTermTex = C === 0 ? '' : (C > 0 ? ` + ${fmtNum(C, 1)}` : ` - ${fmtNum(Math.abs(C), 1)}`);
+        const cSignTex = C >= 0 ? `+ ${fmtNum(C, 1)}` : `- ${fmtNum(Math.abs(C), 1)}`;
+
+        intResultBadge.textContent = Number.isInteger(cleanNum(integralVal, 4))
+          ? `Resultado = ${fmtNum(integralVal, 0)}`
+          : `Resultado ≈ ${fmtNum(integralVal, 2)}`;
+
+        intStepsContainer.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-navy-700 uppercase mb-1">1. Integral Definida y Primitiva</div>
+              <div class="overflow-x-auto">\\[\\int_{${fmtNum(a, 1)}}^{${fmtNum(b, 1)}} \\left(${fnObj.fTex}\\right) dx\\]</div>
+              <div class="overflow-x-auto text-orange-700 font-semibold">\\[G(x) = ${fnObj.FTex}${cTermTex}\\]</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-emerald-700 uppercase mb-1">2. Sustitución en los Límites</div>
+              <div class="overflow-x-auto text-xs sm:text-sm">\\[G(${fmtNum(b, 1)}) = ${exactFbTex} ${cSignTex} = ${exactGbTex}\\]</div>
+              <div class="overflow-x-auto text-xs sm:text-sm">\\[G(${fmtNum(a, 1)}) = ${exactFaTex} ${cSignTex} = ${exactGaTex}\\]</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 overflow-x-auto">
+              <div class="text-xs font-bold text-emerald-900 uppercase">3. Regla de Barrow (\\(C\\) se cancela)</div>
+              <div class="text-sm sm:text-base">
+                \\[\\int_{${fmtNum(a, 1)}}^{${fmtNum(b, 1)}} \\left(${fnObj.fTex}\\right) dx = \\left(${exactGbTex}\\right) - \\left(${exactGaTex}\\right) = ${exactResTex}\\]
+              </div>
+            </div>
+            <div class="shrink-0 text-right bg-white px-4 py-2.5 rounded-xl border border-emerald-200">
+              <div class="text-[11px] text-slate-500 font-semibold">Valor Numérico Exacto</div>
+              <div class="text-lg font-extrabold text-emerald-700">\\(${exactResTex} \\approx ${fmtNum(integralVal, 2)}\\)</div>
+            </div>
+          </div>
+        `;
+        renderMath(intStepsContainer);
+        drawInt4();
+      }
+
+      function drawInt4() {
+        if (activeTab !== 'integrales' || activeIntSub !== 'int-sub-4') return;
+        const fnObj = INTEGRAL_FUNCTIONS[selectedIntFnIdx];
+        const a = parseFloat(sliderIntA.value);
+        const b = parseFloat(sliderIntB.value);
+        const C = parseFloat(sliderIntC.value);
+
+        const { ctx, width, height } = setupHiDPICanvas(canvasInt4);
+        const [yMin, yMax] = autoRangeY([fnObj.f, (x) => fnObj.F(x) + C], -3.8, 3.8, 5);
+        const tf = createTransform(width, height, -3.8, 3.8, yMin, yMax);
+        drawGridAndAxes(ctx, width, height, tf);
+
+        if (Math.abs(b - a) > 1e-6) {
+          const left = Math.min(a, b);
+          const right = Math.max(a, b);
+          const slices = 160;
+          const dx = (right - left) / slices;
+          const zeroY = tf.toPxY(0);
+          for (let i = 0; i < slices; i++) {
+            const x1 = left + i * dx;
+            const x2 = x1 + dx;
+            const ym = fnObj.f((x1 + x2) / 2);
+            ctx.beginPath();
+            ctx.moveTo(tf.toPxX(x1), zeroY);
+            ctx.lineTo(tf.toPxX(x1), tf.toPxY(fnObj.f(x1)));
+            ctx.lineTo(tf.toPxX(x2), tf.toPxY(fnObj.f(x2)));
+            ctx.lineTo(tf.toPxX(x2), zeroY);
+            ctx.closePath();
+            ctx.fillStyle = ym >= 0 ? 'rgba(16, 185, 129, 0.28)' : 'rgba(249, 115, 22, 0.24)';
+            ctx.fill();
+          }
+          [
+            { xVal: a, label: `a=${fmtNum(a, 1)}` },
+            { xVal: b, label: `b=${fmtNum(b, 1)}` }
+          ].forEach((lim) => {
+            const px = tf.toPxX(lim.xVal);
+            ctx.save();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(px, zeroY);
+            ctx.lineTo(px, tf.toPxY(fnObj.f(lim.xVal)));
+            ctx.stroke();
+            ctx.fillStyle = '#065f46';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(lim.label, px, zeroY + (fnObj.f(lim.xVal) >= 0 ? 14 : -10));
+            ctx.restore();
+          });
+        }
+
+        [-4, -2, 2, 4].forEach((k) => {
+          drawCurve(ctx, tf, height, -3.8, 3.8, (x) => fnObj.F(x) + C + k, 'rgba(100,116,139,0.45)', 1.3, true);
+        });
+        drawCurve(ctx, tf, height, -3.8, 3.8, (x) => fnObj.F(x) + C, '#f97316', 2.6);
+        drawCurve(ctx, tf, height, -3.8, 3.8, fnObj.f, '#0b1f3a', 2.8);
+      }
+      [sliderIntA, sliderIntB, sliderIntC].forEach((el) => el.addEventListener('input', updateInt4));
+
+      function redrawActiveIntCanvas() {
+        if (activeIntSub === 'int-sub-1') drawInt1();
+        else if (activeIntSub === 'int-sub-2') drawInt2();
+        else if (activeIntSub === 'int-sub-3') drawInt3();
+        else if (activeIntSub === 'int-sub-4') drawInt4();
+      }
+
+      /* -------------------------------------------------------
+       * 6. SECCIÓN 3: SISTEMA DE QUIZ INTERACTIVO (10 BÁSICAS)
+       * ------------------------------------------------------- */
+      const QUESTION_BANK = [
+        {
+          topic: 'Regla de la Función Constante',
+          question: 'Si \\(f(x) = 9\\), aplicando la regla de la función constante de Dennis Zill, ¿cuál es \\(f\'(x)\\)?',
+          options: [
+            { text: '\\(0\\)', correct: true },
+            { text: '\\(9\\)', correct: false },
+            { text: '\\(9x\\)', correct: false },
+            { text: '\\(1\\)', correct: false }
+          ],
+          explanation: 'La <strong>regla de la función constante</strong> indica que la derivada de cualquier número constante \\(c\\) es cero: \\(\\frac{d}{dx}[c] = 0\\). Por lo tanto, \\(f\'(x) = 0\\).'
+        },
+        {
+          topic: 'Regla de la Potencia Básica',
+          question: 'Dada la función \\(f(x) = x^4\\), aplicando la regla de la potencia, ¿cuál es su derivada \\(f\'(x)\\)?',
+          options: [
+            { text: '\\(4x^3\\)', correct: true },
+            { text: '\\(4x^4\\)', correct: false },
+            { text: '\\(x^3\\)', correct: false },
+            { text: '\\(3x^4\\)', correct: false }
+          ],
+          explanation: 'Por la <strong>regla de la potencia</strong>, \\(\\frac{d}{dx}[x^n] = n x^{n-1}\\). Al bajar el exponente \\(4\\) y restar \\(1\\) al exponente, obtenemos \\(f\'(x) = 4x^{4-1} = 4x^3\\).'
+        },
+        {
+          topic: 'Regla del Múltiplo Constante',
+          question: 'Aplicando la regla del múltiplo constante y de la potencia, calcula la derivada de \\(f(x) = 5x^3\\).',
+          options: [
+            { text: '\\(15x^2\\)', correct: true },
+            { text: '\\(5x^2\\)', correct: false },
+            { text: '\\(8x^2\\)', correct: false },
+            { text: '\\(15x^3\\)', correct: false }
+          ],
+          explanation: 'Extraemos la constante \\(5\\) por la <strong>regla del múltiplo constante</strong>: \\(f\'(x) = 5\\cdot\\frac{d}{dx}[x^3] = 5(3x^2) = 15x^2\\).'
+        },
+        {
+          topic: 'Regla de Suma y Diferencia',
+          question: 'Calcula la derivada de \\(f(x) = 3x^2 - 4x + 7\\) usando las reglas algebraicas básicas.',
+          options: [
+            { text: '\\(6x - 4\\)', correct: true },
+            { text: '\\(6x - 4 + 7\\)', correct: false },
+            { text: '\\(3x - 4\\)', correct: false },
+            { text: '\\(6x^2 - 4\\)', correct: false }
+          ],
+          explanation: 'Por la <strong>regla de suma y diferencia</strong> derivamos término a término: \\(\\frac{d}{dx}[3x^2] = 6x\\), \\(\\frac{d}{dx}[4x] = 4\\) y \\(\\frac{d}{dx}[7] = 0\\). Resultado: \\(f\'(x) = 6x - 4\\).'
+        },
+        {
+          topic: 'Familia de Antiderivadas y Constante C',
+          question: '¿Cuál de las siguientes expresiones representa la <strong>familia completa de antiderivadas</strong> de \\(f(x) = 2x + 3\\)?',
+          options: [
+            { text: '\\(F(x) = x^2 + 3x + C\\)', correct: true },
+            { text: '\\(F(x) = x^2 + 3x\\)', correct: false },
+            { text: '\\(F(x) = 2x^2 + 3x + C\\)', correct: false },
+            { text: '\\(F(x) = 2 + C\\)', correct: false }
+          ],
+          explanation: 'Integramos término a término: \\(\\int (2x + 3)\\,dx = 2\\left(\\frac{x^2}{2}\\right) + 3x + C = x^2 + 3x + C\\). Siempre se debe sumar la <strong>constante arbitraria \\(C\\)</strong> para incluir toda la familia de primitivas.'
+        },
+        {
+          topic: 'Antiderivada Particular (Condición Inicial)',
+          question: 'Si \\(F\'(x) = 3x^2\\) y la curva de \\(F(x)\\) pasa por el punto \\((0, 4)\\), ¿cuál es la antiderivada particular \\(F(x)\\)?',
+          options: [
+            { text: '\\(F(x) = x^3 + 4\\)', correct: true },
+            { text: '\\(F(x) = x^3 + C\\)', correct: false },
+            { text: '\\(F(x) = 3x^3 + 4\\)', correct: false },
+            { text: '\\(F(x) = x^3 - 4\\)', correct: false }
+          ],
+          explanation: 'La familia de antiderivadas es \\(F(x) = \\int 3x^2\\,dx = x^3 + C\\). Como pasa por \\((0, 4)\\), sustituimos \\(F(0) = 4\\): \\(0^3 + C = 4 \\implies C = 4\\). Así obtenemos \\(F(x) = x^3 + 4\\).'
+        },
+        {
+          topic: 'Propiedades de la Integral Indefinida',
+          question: 'Aplicando las propiedades básicas de la integral indefinida (notación de Leibniz), evalúa \\(\\displaystyle\\int (4x^3 + 2x)\\,dx\\).',
+          options: [
+            { text: '\\(x^4 + x^2 + C\\)', correct: true },
+            { text: '\\(12x^2 + 2 + C\\)', correct: false },
+            { text: '\\(4x^4 + 2x^2 + C\\)', correct: false },
+            { text: '\\(x^4 + x^2\\)', correct: false }
+          ],
+          explanation: 'Por linealidad y regla de la potencia: \\(4\\int x^3\\,dx + 2\\int x\\,dx = 4\\left(\\frac{x^4}{4}\\right) + 2\\left(\\frac{x^2}{2}\\right) + C = x^4 + x^2 + C\\).'
+        },
+        {
+          topic: 'Primer Teorema Fundamental del Cálculo',
+          question: 'Aplicando el Primer Teorema Fundamental del Cálculo, determina \\(\\dfrac{d}{dx}\\displaystyle\\int_{1}^{x} (5t^2 + 3)\\,dt\\).',
+          options: [
+            { text: '\\(5x^2 + 3\\)', correct: true },
+            { text: '\\(10x\\)', correct: false },
+            { text: '\\(\\dfrac{5}{3}x^3 + 3x + C\\)', correct: false },
+            { text: '\\(5x^2 + 3 + C\\)', correct: false }
+          ],
+          explanation: 'El <strong>Primer Teorema Fundamental del Cálculo</strong> establece que \\(\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)\\). Sustituyendo directamente \\(t\\) por \\(x\\) obtenemos \\(5x^2 + 3\\) (sin constante \\(C\\)).'
+        },
+        {
+          topic: 'Segundo TFC • Regla de Barrow',
+          question: 'Calcula el valor exacto de \\(\\displaystyle\\int_{0}^{2} 3x^2\\,dx\\) aplicando el Segundo Teorema Fundamental del Cálculo (Regla de Barrow).',
+          options: [
+            { text: '\\(8\\)', correct: true },
+            { text: '\\(6\\)', correct: false },
+            { text: '\\(12\\)', correct: false },
+            { text: '\\(4\\)', correct: false }
+          ],
+          explanation: 'Una antiderivada de \\(3x^2\\) es \\(F(x) = x^3\\). Aplicando la <strong>Regla de Barrow</strong>: \\(\\int_0^2 3x^2\\,dx = \\big[x^3\\big]_0^2 = 2^3 - 0^3 = 8 - 0 = 8\\).'
+        },
+        {
+          topic: 'Segundo TFC • Regla de Barrow',
+          question: 'Evalúa la integral definida \\(\\displaystyle\\int_{1}^{3} (2x + 1)\\,dx\\) mediante la Regla de Barrow.',
+          options: [
+            { text: '\\(10\\)', correct: true },
+            { text: '\\(12\\)', correct: false },
+            { text: '\\(8\\)', correct: false },
+            { text: '\\(14\\)', correct: false }
+          ],
+          explanation: 'Hallamos la antiderivada \\(F(x) = x^2 + x\\). Evaluamos en los límites: \\(F(3) = 3^2 + 3 = 12\\) y \\(F(1) = 1^2 + 1 = 2\\). Por la <strong>Regla de Barrow</strong>: \\(F(3) - F(1) = 12 - 2 = 10\\).'
+        }
+      ];
+
+      let studentName = '';
+      let activeQuestions = [];
+      let currentIdx = 0;
+      let score = 0;
+      let timerInterval = null;
+      let elapsedSeconds = 0;
+      let questionAnswered = false;
+
+      const quizRegisterScreen = document.getElementById('quiz-register-screen');
+      const quizActiveScreen = document.getElementById('quiz-active-screen');
+      const quizResultScreen = document.getElementById('quiz-result-screen');
+      const quizStartForm = document.getElementById('quiz-start-form');
+      const studentNameInput = document.getElementById('student-name-input');
+      const studentNameError = document.getElementById('student-name-error');
+      const quizStudentBadge = document.getElementById('quiz-student-badge');
+      const quizProgressText = document.getElementById('quiz-progress-text');
+      const quizProgressBar = document.getElementById('quiz-progress-bar');
+      const quizTimer = document.getElementById('quiz-timer');
+      const quizTopicBadge = document.getElementById('quiz-topic-badge');
+      const quizScoreLive = document.getElementById('quiz-score-live');
+      const quizQuestionText = document.getElementById('quiz-question-text');
+      const quizOptionsContainer = document.getElementById('quiz-options-container');
+      const quizFeedbackBox = document.getElementById('quiz-feedback-box');
+      const quizFeedbackTitle = document.getElementById('quiz-feedback-title');
+      const quizFeedbackBody = document.getElementById('quiz-feedback-body');
+      const btnNextQuestion = document.getElementById('btn-next-question');
+      const btnNextLabel = document.getElementById('btn-next-label');
+
+      const resStudentName = document.getElementById('res-student-name');
+      const resScore = document.getElementById('res-score');
+      const resPercent = document.getElementById('res-percent');
+      const resTime = document.getElementById('res-time');
+      const resLevel = document.getElementById('res-level');
+      const resDiagnosticBox = document.getElementById('res-diagnostic-box');
+      const btnRestartQuiz = document.getElementById('btn-restart-quiz');
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function formatTimer(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function startTimer() {
+        stopTimer();
+        elapsedSeconds = 0;
+        quizTimer.textContent = '00:00';
+        timerInterval = setInterval(() => {
+          elapsedSeconds += 1;
+          quizTimer.textContent = formatTimer(elapsedSeconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startQuiz() {
+        activeQuestions = shuffleArray(QUESTION_BANK).map((q) => ({
+          ...q,
+          shuffledOptions: shuffleArray(q.options)
+        }));
+        currentIdx = 0;
+        score = 0;
+        quizStudentBadge.textContent = studentName;
+        quizScoreLive.textContent = 'Aciertos: 0';
+
+        quizRegisterScreen.classList.add('hidden');
+        quizResultScreen.classList.add('hidden');
+        quizActiveScreen.classList.remove('hidden');
+
+        startTimer();
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        questionAnswered = false;
+        const q = activeQuestions[currentIdx];
+        const num = currentIdx + 1;
+
+        quizProgressText.textContent = `Pregunta ${num} de ${activeQuestions.length}`;
+        quizProgressBar.style.width = `${(num / activeQuestions.length) * 100}%`;
+        quizTopicBadge.textContent = q.topic;
+        quizQuestionText.innerHTML = q.question;
+
+        quizFeedbackBox.classList.add('hidden');
+        quizOptionsContainer.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D'];
+        q.shuffledOptions.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.optIdx = String(idx);
+          btn.className = 'quiz-option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-navy-600 hover:bg-slate-50 transition-all flex items-center gap-3 group';
+          btn.innerHTML = `
+            <span class="opt-letter w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-navy-800 group-hover:text-white text-navy-800 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm sm:text-base font-medium text-slate-800 flex-1 overflow-x-auto">${opt.text}</span>
+          `;
+          btn.addEventListener('click', () => handleOptionSelect(idx));
+          quizOptionsContainer.appendChild(btn);
+        });
+
+        btnNextLabel.textContent = num === activeQuestions.length ? 'Ver Reporte Final' : 'Siguiente Pregunta';
+        renderMath(quizActiveScreen);
+      }
+
+      function handleOptionSelect(selectedIdx) {
+        if (questionAnswered) return;
+        questionAnswered = true;
+
+        const q = activeQuestions[currentIdx];
+        const isCorrect = q.shuffledOptions[selectedIdx].correct;
+        if (isCorrect) {
+          score += 1;
+          quizScoreLive.textContent = `Aciertos: ${score}`;
+        }
+
+        const optionButtons = quizOptionsContainer.querySelectorAll('.quiz-option-btn');
+        optionButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('hover:border-navy-600', 'hover:bg-slate-50');
+          const opt = q.shuffledOptions[idx];
+          const letterBadge = btn.querySelector('.opt-letter');
+
+          if (opt.correct) {
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            if (letterBadge) {
+              letterBadge.classList.remove('bg-slate-100', 'text-navy-800');
+              letterBadge.classList.add('bg-emerald-600', 'text-white');
+            }
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-red-500', 'bg-red-50');
+            if (letterBadge) {
+              letterBadge.classList.remove('bg-slate-100', 'text-navy-800');
+              letterBadge.classList.add('bg-red-600', 'text-white');
+            }
+          } else {
+            btn.classList.add('opacity-65');
+          }
+        });
+
+        quizFeedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-red-50', 'border-red-300');
+        if (isCorrect) {
+          quizFeedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+          quizFeedbackTitle.className = 'font-bold text-base flex items-center gap-2 text-emerald-800';
+          quizFeedbackTitle.innerHTML = `<span>✓ ¡Respuesta correcta!</span>`;
+        } else {
+          quizFeedbackBox.classList.add('bg-red-50', 'border-red-300');
+          quizFeedbackTitle.className = 'font-bold text-base flex items-center gap-2 text-red-800';
+          quizFeedbackTitle.innerHTML = `<span>✕ Respuesta incorrecta. Revisa el procedimiento según Zill:</span>`;
+        }
+        quizFeedbackBody.innerHTML = `<p>${q.explanation}</p>`;
+        renderMath(quizFeedbackBox);
+      }
+
+      function showFinalReport() {
+        stopTimer();
+        quizActiveScreen.classList.add('hidden');
+        quizResultScreen.classList.remove('hidden');
+
+        const percent = Math.round((score / activeQuestions.length) * 100);
+        resStudentName.textContent = studentName;
+        resScore.textContent = `${score} / ${activeQuestions.length}`;
+        resPercent.textContent = `${percent}% de acierto`;
+        resTime.textContent = formatTimer(elapsedSeconds);
+
+        let levelText = '';
+        let diagHtml = '';
+        if (score >= 9) {
+          levelText = 'Domina los aprendizajes';
+          resLevel.className = 'text-lg sm:text-xl font-extrabold text-emerald-600 mt-2';
+          diagHtml = `
+            <div class="font-bold text-emerald-800">Diagnóstico: Desempeño Sobresaliente (9–10 / 10)</div>
+            <p>Demuestras un dominio sólido de las reglas básicas de derivación, la familia de antiderivadas \\(F(x)+C\\), el Primer Teorema Fundamental del Cálculo y la Regla de Barrow conforme a Dennis G. Zill.</p>
+          `;
+        } else if (score >= 7) {
+          levelText = 'Alcanza los aprendizajes';
+          resLevel.className = 'text-lg sm:text-xl font-extrabold text-navy-800 mt-2';
+          diagHtml = `
+            <div class="font-bold text-navy-800">Diagnóstico: Desempeño Muy Bueno (7–8 / 10)</div>
+            <p>Manejas adecuadamente las reglas básicas de derivación e integración. Te sugerimos repasar en las pestañas del Laboratorio de Integrales la diferencia entre el Primer Teorema Fundamental y la Regla de Barrow.</p>
+          `;
+        } else if (score >= 5) {
+          levelText = 'En proceso de alcanzar';
+          resLevel.className = 'text-lg sm:text-xl font-extrabold text-orange-600 mt-2';
+          diagHtml = `
+            <div class="font-bold text-orange-800">Diagnóstico: Desempeño Básico / En Proceso (5–6 / 10)</div>
+            <p>Reconoces los pasos generales, pero cometiste errores al aplicar exponentes, signos o la constante arbitraria \\(C\\). Practica con los simuladores interactivos antes de volver a intentar.</p>
+          `;
+        } else {
+          levelText = 'Requiere refuerzo académico';
+          resLevel.className = 'text-lg sm:text-xl font-extrabold text-red-600 mt-2';
+          diagHtml = `
+            <div class="font-bold text-red-800">Diagnóstico: Requiere Refuerzo Académico (0–4 / 10)</div>
+            <p>Revisa con calma las reglas básicas de derivación, recuerda siempre incluir \\(+C\\) en integrales indefinidas y verifica paso a paso la resta \\(F(b) - F(a)\\) en integrales definidas.</p>
+          `;
+        }
+        resLevel.textContent = levelText;
+        resDiagnosticBox.innerHTML = diagHtml;
+        renderMath(quizResultScreen);
+      }
+
+      quizStartForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = studentNameInput.value.trim();
+        if (!val) {
+          studentNameError.classList.remove('hidden');
+          studentNameInput.focus();
+          return;
+        }
+        studentNameError.classList.add('hidden');
+        studentName = val;
+        startQuiz();
+      });
+
+      studentNameInput.addEventListener('input', () => {
+        if (studentNameInput.value.trim()) studentNameError.classList.add('hidden');
+      });
+
+      btnNextQuestion.addEventListener('click', () => {
+        if (currentIdx + 1 < activeQuestions.length) {
+          currentIdx += 1;
+          renderCurrentQuestion();
+        } else {
+          showFinalReport();
+        }
+      });
+
+      btnRestartQuiz.addEventListener('click', () => startQuiz());
+
+      /* -------------------------------------------------------
+       * 7. INICIALIZACIÓN Y ADAPTACIÓN RESPONSIVA
+       * ------------------------------------------------------- */
+      function initPlatform() {
+        updateDeriv1();
+        updateDeriv2();
+        updateDeriv3();
+        updateDeriv4();
+        updateInt1();
+        updateInt2();
+        updateInt3();
+        updateInt4();
+        renderMath(document.body);
+      }
+
+      window.addEventListener('resize', () => {
+        if (activeTab === 'derivadas') redrawActiveDerivCanvas();
+        if (activeTab === 'integrales') redrawActiveIntCanvas();
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPlatform);
+      } else {
+        initPlatform();
+      }
+      window.addEventListener('load', () => {
+        initPlatform();
+      });
+    })();
+  </script>
+</body>
+</html>
